@@ -2236,3 +2236,6 @@
 2026-11-29 18:20:10,028 [INFO] Scanner v3.3.0 - Extended Session Mode
 2026-11-29 18:20:10,028 [INFO] Session: 09:30 - 14:30 IST
 2026-11-29 18:20:10,029 [INFO] Outside session window (18:20)
+2026-11-30 00:57:13,479 [INFO] Scanner v3.3.0 - Extended Session Mode
+2026-11-30 00:57:13,479 [INFO] Session: 09:30 - 14:30 IST
+2026-11-30 00:57:13,479 [INFO] Outside session window (00:57)
