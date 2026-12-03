@@ -1,5 +1,19 @@
 {
- "open": [],
+ "open": [
+  {
+   "trade_id": "20261203-MAZDOCK-LONG",
+   "date": "2026-12-03",
+   "signal_time": "10:55",
+   "symbol": "MAZDOCK",
+   "direction": "LONG",
+   "entry": "1951.05",
+   "stop": "1939.95",
+   "target": "1984.35",
+   "qty": 5,
+   "risk_ps": "11.10",
+   "shadow": false
+  }
+ ],
  "day_verdict_sent": {
   "2026-11-02": true,
   "2026-11-04": true,
