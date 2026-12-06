@@ -3087,3 +3087,6 @@
 2026-12-06 12:50:22,759 [ERROR] Error processing WIPRO.NS: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().
 2026-12-06 12:50:23,070 [ERROR] Error processing ZYDUSLIFE.NS: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().
 2026-12-06 12:50:23,070 [INFO] Cycle complete. Signals: 0
+2026-12-06 18:18:43,506 [INFO] Scanner v3.3.0 - Extended Session Mode
+2026-12-06 18:18:43,506 [INFO] Session: 09:30 - 14:30 IST
+2026-12-06 18:18:43,506 [INFO] Outside session window (18:18)
