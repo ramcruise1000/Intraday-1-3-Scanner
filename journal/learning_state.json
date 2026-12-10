@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-09",
- "generated_at": "2026-12-09 23:16:12",
+ "as_of": "2026-12-10",
+ "generated_at": "2026-12-10 20:22:04",
  "config": {
   "lookback_trades": 30,
   "recent_trades": 10
