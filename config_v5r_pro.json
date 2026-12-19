@@ -1,0 +1,13 @@
+{
+  "capital": 20000,
+  "risk_amount": 200,
+  "rr_stages": [1.0, 2.0, 5.0],
+  "scan_start": "09:30",
+  "scan_end": "14:30",
+  "min_quality_base": 6.5,
+  "min_quality_step": 0.5,
+  "lookback_days": 10,
+  "max_trades_per_day": 5,
+  "telegram_token": "",
+  "telegram_chat": ""
+}
