@@ -144,3 +144,11 @@
 2026-12-29 17:15:25,174 [INFO] Market closed (IST: 22:45)
 2026-12-29 17:15:25,178 [WARNING] Telegram not configured
 2026-12-29 17:15:25,178 [WARNING] Failed to send Telegram status
+2026-12-29 17:32:42,282 [INFO] ============================================================
+2026-12-29 17:32:42,282 [INFO] Scanner V5R-Pro v5.3.1
+2026-12-29 17:32:42,282 [INFO] IST: 23:02 | UTC: 17:32
+2026-12-29 17:32:42,282 [INFO] Session: 09:30 - 14:30 IST
+2026-12-29 17:32:42,282 [INFO] ============================================================
+2026-12-29 17:32:42,282 [INFO] Market closed (IST: 23:02)
+2026-12-29 17:32:42,287 [WARNING] Telegram not configured
+2026-12-29 17:32:42,287 [WARNING] Failed to send Telegram status
