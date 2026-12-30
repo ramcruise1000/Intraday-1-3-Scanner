@@ -189,3 +189,11 @@
 2026-12-30 04:27:34,495 [INFO] Timeframe: 15m | Active: 0/10
 2026-12-30 04:27:34,495 [ERROR] Universe file not found: universe_fno.txt
 2026-12-30 04:27:35,196 [INFO] 📱 Status summary sent to Telegram
+2026-12-30 05:15:20,848 [INFO] ============================================================
+2026-12-30 05:15:20,848 [INFO] Scanner V5R-Pro v5.3.1
+2026-12-30 05:15:20,848 [INFO] IST: 10:45 | UTC: 05:15
+2026-12-30 05:15:20,848 [INFO] Session: 09:30 - 14:30 IST
+2026-12-30 05:15:20,848 [INFO] ============================================================
+2026-12-30 05:15:20,851 [INFO] Timeframe: 30m | Active: 0/10
+2026-12-30 05:15:20,851 [ERROR] Universe file not found: universe_fno.txt
+2026-12-30 05:15:21,835 [INFO] 📱 Status summary sent to Telegram
