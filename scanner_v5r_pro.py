@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Scanner V5R-Pro v5.3.1 - WITH TELEGRAM STATUS MESSAGES
-- Sends summary after every run
-- IST timezone conversion
-- Relaxed quality thresholds
+Scanner V5R-Pro v5.4.0 - COMPLETE VERSION
+- Universe file fallback (built-in symbols if missing)
+- Winner/Loser pattern separation
+- Live signals for winners, Study mode for losers
+- Auto-improvement based on 10-day performance
 """
 
 import json
@@ -32,6 +33,11 @@ class RRStage(Enum):
     RR_1_5 = "1:5"
 
 
+class SignalMode(Enum):
+    LIVE = "LIVE"      # Winning pattern - trade it
+    STUDY = "STUDY"    # Losing pattern - analyze only
+
+
 @dataclass
 class Signal:
     symbol: str
@@ -44,16 +50,19 @@ class Signal:
     setup_type: str
     timeframe: str
     stage: RRStage
+    mode: SignalMode
+    win_rate: float
     factors: Dict
     timestamp: str
 
 
 class ScannerV5RPro:
     def __init__(self):
-        self.version = "5.3.1"
+        self.version = "5.4.0"
         self.config = self._load_config()
         self.journal_path = "journal_v5r_pro/"
         self.trade_journal = f"{self.journal_path}trade_journal_v5r_pro.csv"
+        self.study_journal = f"{self.journal_path}study_journal_v5r_pro.csv"
         self.daily_summary = f"{self.journal_path}daily_summary_v5r_pro.csv"
         self.learning_state = f"{self.journal_path}learning_state_v5r_pro.json"
 
@@ -66,22 +75,41 @@ class ScannerV5RPro:
         self.rr = 5.0
         self.lookback_days = 10
 
-        self.rr_stages = [1.0, 2.0, 5.0]
-        self.min_quality_base = 5.0
-        self.min_quality_step = 0.5
+        # Quality thresholds by pattern type
+        self.quality_thresholds = {
+            'WINNER': 5.0,   # Easy to fire
+            'NEUTRAL': 6.0,  # Standard
+            'LOSER': 7.5     # Hard to fire (study only)
+        }
 
-        # Stats tracking for summary
+        # Built-in fallback universe (top 50 liquid NSE stocks)
+        self.fallback_universe = [
+            "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS",
+            "HINDUNILVR.NS", "ITC.NS", "SBIN.NS", "BHARTIARTL.NS", "KOTAKBANK.NS",
+            "LT.NS", "AXISBANK.NS", "ASIANPAINT.NS", "MARUTI.NS", "SUNPHARMA.NS",
+            "TITAN.NS", "ULTRACEMCO.NS", "BAJFINANCE.NS", "WIPRO.NS", "NESTLEIND.NS",
+            "ADANIENT.NS", "ADANIPORTS.NS", "APOLLOHOSP.NS", "BAJAJAUTO.NS", "BAJAJFINSV.NS",
+            "BPCL.NS", "BRITANNIA.NS", "CIPLA.NS", "COALINDIA.NS", "DIVISLAB.NS",
+            "DRREDDY.NS", "EICHERMOT.NS", "GRASIM.NS", "HCLTECH.NS", "HDFCLIFE.NS",
+            "HEROMOTOCO.NS", "HINDALCO.NS", "INDUSINDBK.NS", "JSWSTEEL.NS", "M&M.NS",
+            "NTPC.NS", "ONGC.NS", "POWERGRID.NS", "SBILIFE.NS", "SHRIRAMFIN.NS",
+            "TATAMOTORS.NS", "TATASTEEL.NS", "TECHM.NS", "UPL.NS", "VEDL.NS"
+        ]
+
         self.stats = {
             'symbols_scanned': 0,
             'data_fetch_success': 0,
             'data_fetch_failed': 0,
             'setups_detected': 0,
-            'quality_passed': 0,
-            'signals_generated': 0,
+            'winners_found': 0,
+            'losers_found': 0,
+            'neutral_found': 0,
+            'live_signals': 0,
+            'study_signals': 0,
             'errors': []
         }
 
-        self._init_journal()
+        self._init_journals()
         self._load_learning_state()
 
     def _load_config(self):
@@ -95,21 +123,34 @@ class ScannerV5RPro:
         config['telegram_chat'] = os.getenv('TELEGRAM_CHAT_ID_V5R', config.get('telegram_chat', ''))
         return config
 
-    def _init_journal(self):
+    def _init_journals(self):
         os.makedirs(self.journal_path, exist_ok=True)
+
+        # Live trade journal
         if not os.path.exists(self.trade_journal):
             pd.DataFrame(columns=[
                 'TradeID', 'Timestamp', 'Symbol', 'Direction', 'Entry', 'SL',
                 'Target_1_1', 'Target_1_2', 'Target_1_5', 'Qty', 'Quality_Score',
-                'Setup_Type', 'Timeframe', 'Stage', 'Status', 'Exit_Price',
-                'Exit_Stage', 'PnL_R', 'PnL_Rs', 'Exit_Reason', 'DayOfWeek',
-                'Hour', 'Factors'
+                'Setup_Type', 'Timeframe', 'Stage', 'Mode', 'Win_Rate', 'Status',
+                'Exit_Price', 'Exit_Stage', 'PnL_R', 'PnL_Rs', 'Exit_Reason',
+                'DayOfWeek', 'Hour', 'Factors'
             ]).to_csv(self.trade_journal, index=False)
+
+        # Study journal (for losing patterns)
+        if not os.path.exists(self.study_journal):
+            pd.DataFrame(columns=[
+                'StudyID', 'Timestamp', 'Symbol', 'Direction', 'Entry', 'SL',
+                'Target_1_1', 'Target_1_2', 'Target_1_5', 'Qty', 'Quality_Score',
+                'Setup_Type', 'Timeframe', 'Stage', 'Mode', 'Win_Rate', 'Status',
+                'Exit_Price', 'Exit_Stage', 'PnL_R', 'PnL_Rs', 'Exit_Reason',
+                'DayOfWeek', 'Hour', 'Factors', 'Study_Notes'
+            ]).to_csv(self.study_journal, index=False)
+
         if not os.path.exists(self.daily_summary):
             pd.DataFrame(columns=[
-                'Date', 'Trades_Taken', 'Active_Signals', 'Stage_1_1_Wins', 
-                'Stage_1_2_Wins', 'Stage_1_5_Wins', 'Win_Rate', 'Net_R', 'Net_Rs',
-                'Avg_Quality', 'Best_Setup', 'Verdict', 'Learning_Applied'
+                'Date', 'Live_Trades', 'Study_Trades', 'Winners_Used', 'Losers_Studied',
+                'Stage_1_1_Wins', 'Stage_1_2_Wins', 'Stage_1_5_Wins',
+                'Win_Rate', 'Net_R', 'Net_Rs', 'Avg_Quality', 'Best_Setup', 'Verdict'
             ]).to_csv(self.daily_summary, index=False)
 
     def _load_learning_state(self):
@@ -118,10 +159,9 @@ class ScannerV5RPro:
                 self.learning = json.load(f)
         else:
             self.learning = {
-                'setup_performance': {},
-                'hourly_performance': {},
+                'setup_performance': {},  # {setup_type: {trades, wins, losses, net_r, win_rate}}
                 'symbol_performance': {},
-                'stage_performance': {'1:1': {'trades': 0, 'wins': 0}, '1:2': {'trades': 0, 'wins': 0}, '1:5': {'trades': 0, 'wins': 0}},
+                'hourly_performance': {},
                 'last_updated': None
             }
 
@@ -131,42 +171,49 @@ class ScannerV5RPro:
             json.dump(self.learning, f, indent=2)
 
     def get_ist_time(self) -> datetime:
-        utc_now = datetime.utcnow()
-        ist_offset = timedelta(hours=5, minutes=30)
-        return utc_now + ist_offset
+        return datetime.utcnow() + timedelta(hours=5, minutes=30)
 
     def get_ist_time_str(self) -> str:
         return self.get_ist_time().strftime("%H:%M")
+
+    def get_universe(self) -> List[str]:
+        """Get universe with fallback"""
+        universe_file = 'universe_fno.txt'
+
+        if os.path.exists(universe_file):
+            try:
+                with open(universe_file, 'r') as f:
+                    symbols = [line.strip() for line in f if line.strip() and not line.startswith('#')]
+                if symbols:
+                    logger.info(f"Loaded {len(symbols)} symbols from {universe_file}")
+                    return symbols
+            except Exception as e:
+                logger.warning(f"Error reading universe file: {e}")
+
+        # Fallback to built-in universe
+        logger.info(f"Using built-in fallback universe ({len(self.fallback_universe)} symbols)")
+        self.stats['errors'].append("Used fallback universe (file missing)")
+        return self.fallback_universe
 
     def get_active_signal_count(self) -> int:
         if not os.path.exists(self.trade_journal):
             return 0
         df = pd.read_csv(self.trade_journal)
-        active = len(df[df['Status'] == 'OPEN'])
-        return active
+        return len(df[df['Status'] == 'OPEN'])
 
     def can_generate_signal(self) -> bool:
-        active_count = self.get_active_signal_count()
-        if active_count >= self.max_active_signals:
-            return False
-        return True
+        return self.get_active_signal_count() < self.max_active_signals
 
     def get_timeframe_for_hour(self) -> str:
-        ist_hour = self.get_ist_time().hour
-        ist_minute = self.get_ist_time().minute
-        if ist_hour == 9 or (ist_hour == 10 and ist_minute < 30):
+        ist = self.get_ist_time()
+        if ist.hour == 9 or (ist.hour == 10 and ist.minute < 30):
             return "15m"
-        else:
-            return "30m"
+        return "30m"
 
     def fetch_data(self, symbol: str, timeframe: str) -> Optional[pd.DataFrame]:
         try:
             import yfinance as yf
-
-            interval_map = {"15m": "15m", "30m": "30m"}
-            interval = interval_map.get(timeframe, "15m")
-
-            data = yf.download(symbol, period='1d', interval=interval, progress=False)
+            data = yf.download(symbol, period='1d', interval=timeframe, progress=False)
 
             if data is None or len(data) < 5:
                 self.stats['data_fetch_failed'] += 1
@@ -177,13 +224,37 @@ class ScannerV5RPro:
 
             self.stats['data_fetch_success'] += 1
             return data
-
         except Exception as e:
             self.stats['data_fetch_failed'] += 1
-            self.stats['errors'].append(f"{symbol}: {str(e)[:50]}")
             return None
 
-    def calculate_quality_score(self, symbol: str, data: pd.DataFrame, setup_type: str, stage: RRStage) -> Tuple[float, Dict]:
+    def get_setup_classification(self, setup_type: str) -> Tuple[str, float]:
+        """
+        Classify setup as WINNER, NEUTRAL, or LOSER
+        Returns: (classification, win_rate)
+        """
+        if setup_type not in self.learning['setup_performance']:
+            return ('NEUTRAL', 0.5)
+
+        perf = self.learning['setup_type'][setup_type]
+
+        if perf['trades'] < 3:
+            return ('NEUTRAL', 0.5)
+
+        win_rate = perf['wins'] / perf['trades']
+
+        if win_rate >= 0.50:
+            return ('WINNER', win_rate)
+        elif win_rate <= 0.35:
+            return ('LOSER', win_rate)
+        else:
+            return ('NEUTRAL', win_rate)
+
+    def get_quality_threshold(self, classification: str) -> float:
+        """Get quality threshold based on classification"""
+        return self.quality_thresholds.get(classification, 6.0)
+
+    def calculate_quality_score(self, symbol: str, data: pd.DataFrame, setup_type: str) -> Tuple[float, Dict]:
         score = 0
         factors = {}
 
@@ -192,68 +263,39 @@ class ScannerV5RPro:
 
         price = data['Close'].iloc[-1]
 
-        # 1. Trend Strength (0-2 points)
+        # 1. Trend Strength (0-2)
         ema_9 = data['Close'].ewm(span=9).mean().iloc[-1]
         ema_21 = data['Close'].ewm(span=21).mean().iloc[-1]
 
-        trend_score = 0
-        if price > ema_9 > ema_21:
-            trend_score = 2
-        elif price > ema_9 or ema_9 > ema_21:
-            trend_score = 1
+        trend_score = 2 if price > ema_9 > ema_21 else (1 if price > ema_9 or ema_9 > ema_21 else 0)
         factors['trend'] = trend_score
         score += trend_score
 
-        # 2. Volume Confirmation (0-2 points)
+        # 2. Volume (0-2)
         vol_avg = data['Volume'].rolling(10).mean().iloc[-1]
-        vol_current = data['Volume'].iloc[-1]
-        vol_ratio = vol_current / vol_avg if vol_avg > 0 else 0
+        vol_ratio = data['Volume'].iloc[-1] / vol_avg if vol_avg > 0 else 0
 
-        vol_score = 0
-        if vol_ratio > 1.5:
-            vol_score = 2
-        elif vol_ratio > 1.0:
-            vol_score = 1.5
-        elif vol_ratio > 0.8:
-            vol_score = 1
+        vol_score = 2 if vol_ratio > 1.5 else (1.5 if vol_ratio > 1.0 else (1 if vol_ratio > 0.8 else 0))
         factors['volume'] = vol_score
         score += vol_score
 
-        # 3. Volatility Regime (0-2 points)
+        # 3. Volatility (0-2)
         atr = (data['High'] - data['Low']).rolling(10).mean().iloc[-1]
         atr_pct = (atr / price) * 100
 
-        vol_regime_score = 0
-        if 0.3 <= atr_pct <= 3.0:
-            vol_regime_score = 2
-        elif 0.2 <= atr_pct <= 4.0:
-            vol_regime_score = 1
-        factors['volatility'] = vol_regime_score
-        score += vol_regime_score
+        vol_score = 2 if 0.3 <= atr_pct <= 3.0 else (1 if 0.2 <= atr_pct <= 4.0 else 0)
+        factors['volatility'] = vol_score
+        score += vol_score
 
-        # 4. Momentum Quality (0-2 points)
+        # 4. Momentum (0-2)
         rsi = self._calculate_rsi(data['Close'], 14).iloc[-1]
+        mom_score = 2 if 35 <= rsi <= 70 else (1 if 30 <= rsi <= 80 else 0)
+        factors['momentum'] = mom_score
+        score += mom_score
 
-        momentum_score = 0
-        if 35 <= rsi <= 70:
-            momentum_score = 2
-        elif 30 <= rsi <= 80:
-            momentum_score = 1
-        factors['momentum'] = momentum_score
-        score += momentum_score
-
-        # 5. Setup History (0-1 point)
-        setup_score = self._get_setup_quality(symbol, setup_type, stage)
-        factors['setup_history'] = setup_score
-        score += setup_score
-
-        # 6. Time Quality (0-1 point)
+        # 5. Time (0-1)
         ist_hour = self.get_ist_time().hour
-        time_score = 0
-        if 10 <= ist_hour <= 13:
-            time_score = 1
-        elif 9 <= ist_hour <= 14:
-            time_score = 0.5
+        time_score = 1 if 10 <= ist_hour <= 13 else (0.5 if 9 <= ist_hour <= 14 else 0)
         factors['time'] = time_score
         score += time_score
 
@@ -266,24 +308,6 @@ class ScannerV5RPro:
         rs = gain / loss
         return 100 - (100 / (1 + rs))
 
-    def _get_setup_quality(self, symbol: str, setup_type: str, stage: RRStage) -> float:
-        key = f"{setup_type}_{stage.value}"
-        if key not in self.learning['setup_performance']:
-            return 0.5
-
-        perf = self.learning['setup_performance'][key]
-        if perf['trades'] < 3:
-            return 0.5
-
-        win_rate = perf['wins'] / perf['trades']
-        if win_rate > 0.6:
-            return 1.0
-        elif win_rate > 0.4:
-            return 0.7
-        elif win_rate < 0.3:
-            return 0.0
-        return 0.5
-
     def detect_setup(self, symbol: str, data: pd.DataFrame, timeframe: str) -> Optional[str]:
         if len(data) < 3:
             return None
@@ -292,35 +316,29 @@ class ScannerV5RPro:
         high = data['High'].iloc[-1]
         low = data['Low'].iloc[-1]
         open_price = data['Open'].iloc[-1]
-
-        if 'VWAP' not in data.columns:
-            data['Typical_Price'] = (data['High'] + data['Low'] + data['Close']) / 3
-            data['VWAP'] = (data['Typical_Price'] * data['Volume']).cumsum() / data['Volume'].cumsum()
-
         vwap = data['VWAP'].iloc[-1]
         ist_hour = self.get_ist_time().hour
 
-        # Setup 1: ORB Breakout
-        if timeframe == "15m" and ist_hour < 11:
-            if len(data) >= 2:
-                first_2 = data.iloc[:2]
-                orb_high = first_2['High'].max()
-                orb_low = first_2['Low'].min()
+        # ORB Breakout (9:30-10:30, 15m)
+        if timeframe == "15m" and ist_hour < 11 and len(data) >= 2:
+            first_2 = data.iloc[:2]
+            orb_high = first_2['High'].max()
+            orb_low = first_2['Low'].min()
 
-                if price > orb_high * 1.001:
-                    return "ORB_BREAKOUT_LONG"
-                elif price < orb_low * 0.999:
-                    return "ORB_BREAKOUT_SHORT"
+            if price > orb_high * 1.001:
+                return "ORB_BREAKOUT_LONG"
+            elif price < orb_low * 0.999:
+                return "ORB_BREAKOUT_SHORT"
 
-        # Setup 2: VWAP Pullback
-        vwap_diff_pct = abs(price - vwap) / price * 100
-        if vwap_diff_pct < 2.0:
+        # VWAP Pullback
+        vwap_diff = abs(price - vwap) / price * 100
+        if vwap_diff < 2.0:
             if price > vwap and data['Close'].iloc[-1] > data['Open'].iloc[-1]:
                 return "VWAP_PULLBACK_LONG"
             elif price < vwap and data['Close'].iloc[-1] < data['Open'].iloc[-1]:
                 return "VWAP_PULLBACK_SHORT"
 
-        # Setup 3: Trend Continuation
+        # Trend Continuation
         if len(data) >= 2:
             last_2 = data.iloc[-2:]
             if all(last_2['Close'] > last_2['Open']):
@@ -328,31 +346,24 @@ class ScannerV5RPro:
             elif all(last_2['Close'] < last_2['Open']):
                 return "TREND_CONTINUATION_SHORT"
 
-        # Setup 4: Range Expansion
+        # Range Expansion
         if len(data) >= 5:
             recent_range = (data['High'] - data['Low']).iloc[-5:].mean()
-            current_range = high - low
-
-            if current_range > recent_range * 1.2:
-                if price > open_price:
-                    return "RANGE_EXPANSION_LONG"
-                else:
-                    return "RANGE_EXPANSION_SHORT"
+            if (high - low) > recent_range * 1.2:
+                return "RANGE_EXPANSION_LONG" if price > open_price else "RANGE_EXPANSION_SHORT"
 
         return None
 
-    def determine_stage(self, quality_score: float, setup_type: str, data: pd.DataFrame) -> Optional[RRStage]:
-        required_5 = self.min_quality_base + (self.min_quality_step * 2)
-        if quality_score >= required_5:
+    def determine_stage(self, quality_score: float, threshold: float) -> Optional[RRStage]:
+        # 1:5 needs threshold + 1.0
+        if quality_score >= threshold + 1.0:
             return RRStage.RR_1_5
-
-        required_2 = self.min_quality_base + self.min_quality_step
-        if quality_score >= required_2:
+        # 1:2 needs threshold + 0.5
+        elif quality_score >= threshold + 0.5:
             return RRStage.RR_1_2
-
-        if quality_score >= self.min_quality_base:
+        # 1:1 needs threshold
+        elif quality_score >= threshold:
             return RRStage.RR_1_1
-
         return None
 
     def generate_signal(self, symbol: str, data: pd.DataFrame, timeframe: str) -> Optional[Signal]:
@@ -362,272 +373,189 @@ class ScannerV5RPro:
 
         self.stats['setups_detected'] += 1
 
-        for stage in [RRStage.RR_1_5, RRStage.RR_1_2, RRStage.RR_1_1]:
-            score, factors = self.calculate_quality_score(symbol, data, setup_type, stage)
-            required = self.min_quality_base + (self.min_quality_step * (self.rr_stages.index(stage.value)))
+        # Get classification and threshold
+        classification, win_rate = self.get_setup_classification(setup_type)
+        threshold = self.get_quality_threshold(classification)
 
-            if score < required:
-                continue
+        # Update stats
+        if classification == 'WINNER':
+            self.stats['winners_found'] += 1
+        elif classification == 'LOSER':
+            self.stats['losers_found'] += 1
+        else:
+            self.stats['neutral_found'] += 1
 
-            self.stats['quality_passed'] += 1
+        # Calculate quality
+        quality_score, factors = self.calculate_quality_score(symbol, data, setup_type)
 
-            price = data['Close'].iloc[-1]
-            atr = (data['High'] - data['Low']).rolling(10).mean().iloc[-1]
+        # Check if meets threshold
+        stage = self.determine_stage(quality_score, threshold)
+        if not stage:
+            return None
 
-            if stage == RRStage.RR_1_5:
-                stop_pct = max(0.5, min(1.5, (atr / price) * 100))
-            elif stage == RRStage.RR_1_2:
-                stop_pct = max(0.4, min(1.2, (atr / price) * 100))
-            else:
-                stop_pct = max(0.3, min(1.0, (atr / price) * 100))
+        # Determine mode
+        mode = SignalMode.LIVE if classification == 'WINNER' else SignalMode.STUDY
 
-            stop_distance = price * (stop_pct / 100)
+        # Calculate position size
+        price = data['Close'].iloc[-1]
+        atr = (data['High'] - data['Low']).rolling(10).mean().iloc[-1]
 
-            if "LONG" in setup_type:
-                target_1_1 = price + stop_distance * 1.0
-                target_1_2 = price + stop_distance * 2.0
-                target_1_5 = price + stop_distance * 5.0
-                sl = price - stop_distance
-            else:
-                target_1_1 = price - stop_distance * 1.0
-                target_1_2 = price - stop_distance * 2.0
-                target_1_5 = price - stop_distance * 5.0
-                sl = price + stop_distance
+        if stage == RRStage.RR_1_5:
+            stop_pct = max(0.5, min(1.5, (atr / price) * 100))
+        elif stage == RRStage.RR_1_2:
+            stop_pct = max(0.4, min(1.2, (atr / price) * 100))
+        else:
+            stop_pct = max(0.3, min(1.0, (atr / price) * 100))
 
-            direction = "LONG" if "LONG" in setup_type else "SHORT"
+        stop_distance = price * (stop_pct / 100)
 
-            qty = int(self.risk_amount / stop_distance)
-            max_qty = int((self.capital * 5) / price)
-            qty = min(qty, max_qty)
+        if "LONG" in setup_type:
+            targets = [price + stop_distance * i for i in [1, 2, 5]]
+            sl = price - stop_distance
+        else:
+            targets = [price - stop_distance * i for i in [1, 2, 5]]
+            sl = price + stop_distance
 
-            if qty < 1:
-                return None
+        qty = max(1, int(self.risk_amount / stop_distance))
 
-            return Signal(
-                symbol=symbol,
-                direction=direction,
-                entry=round(price, 2),
-                sl=round(sl, 2),
-                targets=[round(target_1_1, 2), round(target_1_2, 2), round(target_1_5, 2)],
-                qty=qty,
-                quality_score=score,
-                setup_type=setup_type,
-                timeframe=timeframe,
-                stage=stage,
-                factors=factors,
-                timestamp=self.get_ist_time().isoformat()
-            )
-
-        return None
+        return Signal(
+            symbol=symbol,
+            direction="LONG" if "LONG" in setup_type else "SHORT",
+            entry=round(price, 2),
+            sl=round(sl, 2),
+            targets=[round(t, 2) for t in targets],
+            qty=qty,
+            quality_score=quality_score,
+            setup_type=setup_type,
+            timeframe=timeframe,
+            stage=stage,
+            mode=mode,
+            win_rate=win_rate,
+            factors=factors,
+            timestamp=self.get_ist_time().isoformat()
+        )
 
     def send_telegram_message(self, message: str) -> bool:
-        """Send Telegram message"""
         if not self.config.get('telegram_token') or not self.config.get('telegram_chat'):
-            logger.warning("Telegram not configured")
             return False
 
         try:
             import requests
             url = f"https://api.telegram.org/bot{self.config['telegram_token']}/sendMessage"
-            payload = {
+            response = requests.post(url, json={
                 'chat_id': self.config['telegram_chat'],
                 'text': message,
                 'parse_mode': 'HTML'
-            }
-            response = requests.post(url, json=payload, timeout=10)
-
-            if response.status_code == 200:
-                return True
-            else:
-                logger.error(f"Telegram error: {response.status_code}")
-                return False
-
-        except Exception as e:
-            logger.error(f"Telegram error: {e}")
+            }, timeout=10)
+            return response.status_code == 200
+        except:
             return False
 
-    def send_status_summary(self):
-        """Send status summary to Telegram after every run"""
-        ist_time = self.get_ist_time()
-        ist_str = ist_time.strftime("%H:%M IST")
-        date_str = ist_time.strftime("%d %b %Y")
+    def send_signal_alert(self, signal: Signal, active_count: int):
+        """Send signal alert with LIVE/STUDY tag"""
 
-        active_count = self.get_active_signal_count()
-
-        # Build summary message
-        message = f"<b>📊 V5R-PRO STATUS</b>\n"
-        message += f"━━━━━━━━━━━━━━━\n"
-        message += f"🕐 {ist_str} | {date_str}\n"
-        message += f"━━━━━━━━━━━━━━━\n\n"
-
-        # Session status
-        if ist_str < self.scan_start:
-            message += f"⏰ <b>Status:</b> Waiting for market open\n"
-            message += f"   Session starts at {self.scan_start} IST\n\n"
-        elif ist_str > self.scan_end:
-            message += f"🔴 <b>Status:</b> Market closed\n"
-            message += f"   Session ended at {self.scan_end} IST\n\n"
+        if signal.mode == SignalMode.LIVE:
+            emoji = "🎯"
+            mode_text = "LIVE SIGNAL"
+            action = "TRADE THIS"
         else:
-            message += f"🟢 <b>Status:</b> Market OPEN\n"
-            message += f"   Timeframe: {self.get_timeframe_for_hour()}\n\n"
+            emoji = "📚"
+            mode_text = "STUDY SIGNAL"
+            action = "DO NOT TRADE - For Analysis"
 
-        # Stats
-        message += f"<b>📈 Scan Results:</b>\n"
-        message += f"   Symbols scanned: {self.stats['symbols_scanned']}\n"
-        message += f"   Data success: {self.stats['data_fetch_success']}\n"
-        message += f"   Data failed: {self.stats['data_fetch_failed']}\n"
-        message += f"   Setups found: {self.stats['setups_detected']}\n"
-        message += f"   Quality passed: {self.stats['quality_passed']}\n\n"
+        if signal.stage == RRStage.RR_1_5:
+            stage_text = "1:5 RR"
+            targets = f"T1:{signal.targets[0]} T2:{signal.targets[1]} T3:{signal.targets[2]}"
+        elif signal.stage == RRStage.RR_1_2:
+            stage_text = "1:2 RR"
+            targets = f"T1:{signal.targets[0]} T2:{signal.targets[1]}"
+        else:
+            stage_text = "1:1 RR"
+            targets = f"T1:{signal.targets[0]}"
+
+        message = f"{emoji} <b>{mode_text} ({active_count}/10)</b>\n"
+        message += f"━━━━━━━━━━━━━━━\n"
+        message += f"Pattern: {signal.setup_type}\n"
+        message += f"Win Rate: {signal.win_rate:.0%}\n"
+        message += f"Quality: {signal.quality_score}/10\n"
+        message += f"Stage: {stage_text}\n\n"
+        message += f"Symbol: {signal.symbol}\n"
+        message += f"Direction: {signal.direction}\n"
+        message += f"Entry: Rs.{signal.entry}\n"
+        message += f"Stop: Rs.{signal.sl}\n"
+        message += f"Targets: {targets}\n"
+        message += f"Qty: {signal.qty}\n\n"
+        message += f"⚡ {action}\n"
+        message += f"━━━━━━━━━━━━━━━"
+
+        self.send_telegram_message(message)
+
+    def send_status_summary(self):
+        """Send status summary"""
+        ist = self.get_ist_time()
+        ist_str = ist.strftime("%H:%M IST")
+        date_str = ist.strftime("%d %b %Y")
+
+        active = self.get_active_signal_count()
+        market_open = self.scan_start <= ist_str.replace(" IST", "") <= self.scan_end
+
+        msg = f"<b>📊 V5R-PRO STATUS</b>\n"
+        msg += f"━━━━━━━━━━━━━━━\n"
+        msg += f"🕐 {ist_str} | {date_str}\n"
+        msg += f"━━━━━━━━━━━━━━━\n\n"
+
+        # Market status
+        if market_open:
+            msg += f"🟢 <b>Market OPEN</b>\n"
+            msg += f"   Timeframe: {self.get_timeframe_for_hour()}\n\n"
+        else:
+            msg += f"🔴 <b>Market CLOSED</b>\n\n"
+
+        # Pattern classification stats
+        msg += f"<b>📈 Pattern Analysis:</b>\n"
+        msg += f"   Winners (Live): {self.stats['winners_found']}\n"
+        msg += f"   Neutral (Live): {self.stats['neutral_found']}\n"
+        msg += f"   Losers (Study): {self.stats['losers_found']}\n\n"
+
+        # Scan stats
+        msg += f"<b>🔍 Scan Results:</b>\n"
+        msg += f"   Symbols: {self.stats['symbols_scanned']}\n"
+        msg += f"   Data OK: {self.stats['data_fetch_success']}\n"
+        msg += f"   Data Fail: {self.stats['data_fetch_failed']}\n"
+        msg += f"   Setups: {self.stats['setups_detected']}\n\n"
 
         # Signals
-        message += f"<b>🎯 Signals:</b>\n"
-        message += f"   New signals: {self.stats['signals_generated']}\n"
-        message += f"   Active: {active_count}/{self.max_active_signals}\n"
+        msg += f"<b>🎯 Signals:</b>\n"
+        msg += f"   Live: {self.stats['live_signals']}\n"
+        msg += f"   Study: {self.stats['study_signals']}\n"
+        msg += f"   Active: {active}/{self.max_active_signals}\n"
 
-        if active_count >= self.max_active_signals:
-            message += f"   ⚠️ MAX REACHED - Study mode\n"
-
-        message += f"\n"
-
-        # Recent signals from journal
-        if os.path.exists(self.trade_journal):
-            df = pd.read_csv(self.trade_journal)
-            today = ist_time.date()
-            df['Date'] = pd.to_datetime(df['Timestamp']).dt.date
-            today_signals = df[df['Date'] == today]
-
-            if len(today_signals) > 0:
-                message += f"<b>📋 Today's Signals ({len(today_signals)}):</b>\n"
-                for _, row in today_signals.tail(3).iterrows():
-                    status_emoji = "🟢" if row['Status'] == 'OPEN' else "✅" if row.get('PnL_R', 0) > 0 else "🔴"
-                    message += f"   {status_emoji} {row['Symbol']} {row['Direction']} ({row['Stage']})\n"
-
-                if len(today_signals) > 3:
-                    message += f"   ... and {len(today_signals) - 3} more\n"
-
-        # Errors if any
+        # Errors
         if self.stats['errors']:
-            message += f"\n⚠️ <b>Errors ({len(self.stats['errors'])}):</b>\n"
-            for err in self.stats['errors'][:3]:
-                message += f"   • {err}\n"
+            msg += f"\n⚠️ <b>Notes:</b>\n"
+            for err in self.stats['errors'][:2]:
+                msg += f"   • {err}\n"
 
-        message += f"\n━━━━━━━━━━━━━━━\n"
-        message += f"<i>Scanner v{self.version}</i>"
+        msg += f"\n━━━━━━━━━━━━━━━\n"
+        msg += f"<i>v{self.version} | Winners→Live | Losers→Study</i>"
 
-        # Send message
-        success = self.send_telegram_message(message)
-        if success:
-            logger.info("📱 Status summary sent to Telegram")
+        self.send_telegram_message(msg)
+
+    def record_signal(self, signal: Signal):
+        """Record signal to appropriate journal"""
+        ist = self.get_ist_time()
+
+        if signal.mode == SignalMode.LIVE:
+            journal = self.trade_journal
+            record_id = f"LIVE_{ist.strftime('%Y%m%d_%H%M%S')}_{signal.symbol}"
+            self.stats['live_signals'] += 1
         else:
-            logger.warning("Failed to send Telegram status")
-
-    def run_once(self):
-        """Single scan cycle with status summary"""
-        ist_now = self.get_ist_time()
-        ist_time_str = self.get_ist_time_str()
-
-        logger.info(f"=" * 60)
-        logger.info(f"Scanner V5R-Pro v{self.version}")
-        logger.info(f"IST: {ist_time_str} | UTC: {datetime.utcnow().strftime('%H:%M')}")
-        logger.info(f"Session: {self.scan_start} - {self.scan_end} IST")
-        logger.info(f"=" * 60)
-
-        # Reset stats
-        self.stats = {
-            'symbols_scanned': 0,
-            'data_fetch_success': 0,
-            'data_fetch_failed': 0,
-            'setups_detected': 0,
-            'quality_passed': 0,
-            'signals_generated': 0,
-            'errors': []
-        }
-
-        # Check if market is open
-        market_open = self.scan_start <= ist_time_str <= self.scan_end
-
-        if not market_open:
-            logger.info(f"Market closed (IST: {ist_time_str})")
-            self.send_status_summary()
-            return
-
-        # Check signal limit
-        active_count = self.get_active_signal_count()
-        if active_count >= self.max_active_signals:
-            logger.info(f"Max signals reached ({active_count}/{self.max_active_signals})")
-            self._study_for_accuracy()
-            self.send_status_summary()
-            return
-
-        timeframe = self.get_timeframe_for_hour()
-        logger.info(f"Timeframe: {timeframe} | Active: {active_count}/{self.max_active_signals}")
-
-        # Load universe
-        universe_file = 'universe_fno.txt'
-        if not os.path.exists(universe_file):
-            logger.error(f"Universe file not found: {universe_file}")
-            self.stats['errors'].append("Universe file missing")
-            self.send_status_summary()
-            return
-
-        with open(universe_file, 'r') as f:
-            symbols = [line.strip() for line in f if line.strip() and not line.startswith('#')]
-
-        self.stats['symbols_scanned'] = len(symbols)
-        logger.info(f"Scanning {len(symbols)} symbols...")
-
-        # Scan symbols
-        for symbol in symbols:
-            if not self.can_generate_signal():
-                break
-
-            data = self.fetch_data(symbol, timeframe)
-            if data is None:
-                continue
-
-            signal = self.generate_signal(symbol, data, timeframe)
-            if signal:
-                self._record_signal(signal)
-                self.stats['signals_generated'] += 1
-                logger.info(f"✅ SIGNAL: {signal.symbol} {signal.direction} @ {signal.entry}")
-
-        # Update summary
-        self._update_daily_summary()
-
-        # Send status to Telegram
-        self.send_status_summary()
-
-        logger.info(f"=" * 60)
-        logger.info(f"SCAN COMPLETE: {self.stats['signals_generated']} new signals")
-        logger.info(f"=" * 60)
-
-    def _study_for_accuracy(self):
-        """Study closed trades"""
-        if not os.path.exists(self.trade_journal):
-            return
-
-        df = pd.read_csv(self.trade_journal)
-        closed = df[df['Status'] == 'CLOSED']
-
-        if len(closed) < 3:
-            return
-
-        logger.info("STUDY MODE - Analyzing closed trades")
-
-        for stage in ['1:1', '1:2', '1:5']:
-            stage_trades = closed[closed['Stage'] == stage]
-            if len(stage_trades) > 0:
-                win_rate = len(stage_trades[stage_trades['PnL_R'] > 0]) / len(stage_trades)
-                logger.info(f"  {stage}: {len(stage_trades)} trades | Win: {win_rate:.1%}")
-
-        self._save_learning_state()
-
-    def _record_signal(self, signal: Signal):
-        """Record signal"""
-        trade_id = f"V5RP_{self.get_ist_time().strftime('%Y%m%d_%H%M%S')}_{signal.symbol}"
+            journal = self.study_journal
+            record_id = f"STUDY_{ist.strftime('%Y%m%d_%H%M%S')}_{signal.symbol}"
+            self.stats['study_signals'] += 1
 
         new_row = {
-            'TradeID': trade_id,
+            'TradeID': record_id,
             'Timestamp': signal.timestamp,
             'Symbol': signal.symbol,
             'Direction': signal.direction,
@@ -641,48 +569,113 @@ class ScannerV5RPro:
             'Setup_Type': signal.setup_type,
             'Timeframe': signal.timeframe,
             'Stage': signal.stage.value,
+            'Mode': signal.mode.value,
+            'Win_Rate': signal.win_rate,
             'Status': 'OPEN',
-            'DayOfWeek': self.get_ist_time().strftime('%A'),
-            'Hour': self.get_ist_time().hour,
+            'DayOfWeek': ist.strftime('%A'),
+            'Hour': ist.hour,
             'Factors': json.dumps(signal.factors)
         }
 
-        df = pd.read_csv(self.trade_journal)
+        df = pd.read_csv(journal)
         df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
-        df.to_csv(self.trade_journal, index=False)
+        df.to_csv(journal, index=False)
 
-        # Send individual signal alert
-        self._send_signal_alert(signal, trade_id, self.get_active_signal_count())
+        # Send alert
+        self.send_signal_alert(signal, self.get_active_signal_count())
 
-    def _send_signal_alert(self, signal: Signal, trade_id: str, active_count: int):
-        """Send individual signal alert"""
-        if signal.stage == RRStage.RR_1_5:
-            stage_msg = "STAGE 3: 1:5 RR"
-            target_msg = f"T1: {signal.targets[0]} | T2: {signal.targets[1]} | T3: {signal.targets[2]}"
-        elif signal.stage == RRStage.RR_1_2:
-            stage_msg = "STAGE 2: 1:2 RR"
-            target_msg = f"T1: {signal.targets[0]} | T2: {signal.targets[1]}"
-        else:
-            stage_msg = "STAGE 1: 1:1 RR"
-            target_msg = f"T1: {signal.targets[0]}"
+    def update_learning_from_closed_trades(self):
+        """Update learning state from recently closed trades"""
+        if not os.path.exists(self.trade_journal):
+            return
 
-        message = f"🎯 <b>V5R-PRO SIGNAL ({active_count}/10)</b>\n"
-        message += f"━━━━━━━━━━━━━━━\n"
-        message += f"{stage_msg}\n"
-        message += f"Quality: {signal.quality_score}/10\n"
-        message += f"Setup: {signal.setup_type}\n"
-        message += f"Symbol: {signal.symbol}\n"
-        message += f"Direction: {signal.direction}\n"
-        message += f"Entry: Rs.{signal.entry}\n"
-        message += f"Stop: Rs.{signal.sl}\n"
-        message += f"Targets: {target_msg}\n"
-        message += f"Risk: Rs.70 | Qty: {signal.qty}\n"
-        message += f"━━━━━━━━━━━━━━━"
+        df = pd.read_csv(self.trade_journal)
+        closed = df[df['Status'] == 'CLOSED']
 
-        self.send_telegram_message(message)
+        if len(closed) == 0:
+            return
+
+        # Group by setup_type and calculate performance
+        for setup_type in closed['Setup_Type'].unique():
+            setup_trades = closed[closed['Setup_Type'] == setup_type]
+
+            wins = len(setup_trades[setup_trades['PnL_R'] > 0])
+            losses = len(setup_trades[setup_trades['PnL_R'] <= 0])
+            total = len(setup_trades)
+            net_r = setup_trades['PnL_R'].sum()
+
+            self.learning['setup_performance'][setup_type] = {
+                'trades': total,
+                'wins': wins,
+                'losses': losses,
+                'net_r': float(net_r),
+                'win_rate': wins / total if total > 0 else 0
+            }
+
+        self._save_learning_state()
+        logger.info(f"Learning updated: {len(closed)} closed trades analyzed")
+
+    def run_once(self):
+        """Main scan cycle"""
+        ist = self.get_ist_time()
+        ist_str = ist.strftime("%H:%M")
+
+        logger.info(f"=" * 60)
+        logger.info(f"V5R-Pro v{self.version} | IST: {ist_str}")
+        logger.info(f"=" * 60)
+
+        # Reset stats
+        self.stats = {
+            'symbols_scanned': 0, 'data_fetch_success': 0, 'data_fetch_failed': 0,
+            'setups_detected': 0, 'winners_found': 0, 'losers_found': 0, 'neutral_found': 0,
+            'live_signals': 0, 'study_signals': 0, 'errors': []
+        }
+
+        # Check market hours
+        if not (self.scan_start <= ist_str <= self.scan_end):
+            logger.info("Market closed")
+            self.send_status_summary()
+            return
+
+        # Update learning from past trades
+        self.update_learning_from_closed_trades()
+
+        # Check signal limit
+        if not self.can_generate_signal():
+            logger.info(f"Max signals reached ({self.get_active_signal_count()}/{self.max_active_signals})")
+            self.send_status_summary()
+            return
+
+        # Get universe with fallback
+        symbols = self.get_universe()
+        self.stats['symbols_scanned'] = len(symbols)
+
+        timeframe = self.get_timeframe_for_hour()
+        logger.info(f"Scanning {len(symbols)} symbols on {timeframe}")
+
+        # Scan
+        for symbol in symbols:
+            if not self.can_generate_signal():
+                break
+
+            data = self.fetch_data(symbol, timeframe)
+            if data is None:
+                continue
+
+            signal = self.generate_signal(symbol, data, timeframe)
+            if signal:
+                self.record_signal(signal)
+                logger.info(f"{'🎯' if signal.mode == SignalMode.LIVE else '📚'} {signal.mode.value}: {signal.symbol} {signal.setup_type} (Win:{signal.win_rate:.0%})")
+
+        # Update summary
+        self._update_daily_summary()
+
+        # Send status
+        self.send_status_summary()
+
+        logger.info(f"Complete: {self.stats['live_signals']} live, {self.stats['study_signals']} study")
 
     def _update_daily_summary(self):
-        """Update daily summary"""
         if not os.path.exists(self.trade_journal):
             return
 
@@ -697,24 +690,21 @@ class ScannerV5RPro:
         closed = today_df[today_df['Status'] == 'CLOSED']
         active = today_df[today_df['Status'] == 'OPEN']
 
-        stage_1_1_wins = len(closed[(closed['Stage'] == '1:1') & (closed['PnL_R'] > 0)])
-        stage_1_2_wins = len(closed[(closed['Stage'] == '1:2') & (closed['PnL_R'] > 0)])
-        stage_1_5_wins = len(closed[(closed['Stage'] == '1:5') & (closed['PnL_R'] > 0)])
-
         summary = {
             'Date': str(today),
-            'Trades_Taken': len(today_df),
-            'Active_Signals': len(active),
-            'Stage_1_1_Wins': stage_1_1_wins,
-            'Stage_1_2_Wins': stage_1_2_wins,
-            'Stage_1_5_Wins': stage_1_5_wins,
+            'Live_Trades': len(today_df),
+            'Study_Trades': self.stats['study_signals'],
+            'Winners_Used': self.stats['winners_found'],
+            'Losers_Studied': self.stats['losers_found'],
+            'Stage_1_1_Wins': len(closed[(closed['Stage'] == '1:1') & (closed['PnL_R'] > 0)]),
+            'Stage_1_2_Wins': len(closed[(closed['Stage'] == '1:2') & (closed['PnL_R'] > 0)]),
+            'Stage_1_5_Wins': len(closed[(closed['Stage'] == '1:5') & (closed['PnL_R'] > 0)]),
             'Win_Rate': len(closed[closed['PnL_R'] > 0]) / len(closed) if len(closed) > 0 else 0,
             'Net_R': closed['PnL_R'].sum() if len(closed) > 0 else 0,
             'Net_Rs': closed['PnL_Rs'].sum() if len(closed) > 0 else 0,
             'Avg_Quality': today_df['Quality_Score'].mean(),
             'Best_Setup': today_df['Setup_Type'].mode().iloc[0] if len(today_df) > 0 else "None",
-            'Verdict': 'SUCCESS' if (len(closed) > 0 and closed['PnL_R'].sum() > 0) else 'PENDING',
-            'Learning_Applied': self.learning['last_updated'] or 'None'
+            'Verdict': 'SUCCESS' if (len(closed) > 0 and closed['PnL_R'].sum() > 0) else 'PENDING'
         }
 
         summary_df = pd.read_csv(self.daily_summary)
@@ -729,8 +719,7 @@ if __name__ == "__main__":
         scanner.run_once()
     elif "--loop" in sys.argv:
         while True:
-            ist_time = scanner.get_ist_time_str()
-            if ist_time > scanner.scan_end:
+            if scanner.get_ist_time_str() > scanner.scan_end:
                 break
             scanner.run_once()
             time.sleep(900)
