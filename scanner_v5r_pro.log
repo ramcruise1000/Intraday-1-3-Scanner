@@ -205,3 +205,17 @@
 2026-12-30 05:42:54,219 [INFO] Timeframe: 30m | Active: 0/10
 2026-12-30 05:42:54,219 [ERROR] Universe file not found: universe_fno.txt
 2026-12-30 05:42:54,968 [INFO] 📱 Status summary sent to Telegram
+2026-12-30 06:38:57,390 [INFO] ============================================================
+2026-12-30 06:38:57,390 [INFO] V5R-Pro v5.4.0 | IST: 12:08
+2026-12-30 06:38:57,390 [INFO] ============================================================
+2026-12-30 06:38:57,395 [INFO] Using built-in fallback universe (50 symbols)
+2026-12-30 06:38:57,395 [INFO] Scanning 50 symbols on 30m
+2026-12-30 06:39:01,505 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2026-12-30 06:39:01,506 [ERROR] 
+1 Failed download:
+2026-12-30 06:39:01,506 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2026-12-30 06:39:05,058 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2026-12-30 06:39:05,059 [ERROR] 
+1 Failed download:
+2026-12-30 06:39:05,059 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2026-12-30 06:39:06,335 [INFO] Complete: 0 live, 0 study
