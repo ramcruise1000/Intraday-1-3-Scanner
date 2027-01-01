@@ -621,3 +621,17 @@
 2026-12-31 17:30:39,986 [INFO] V5R-Pro v5.4.0 | IST: 23:00
 2026-12-31 17:30:39,986 [INFO] ============================================================
 2026-12-31 17:30:39,986 [INFO] Market closed
+2027-01-01 04:06:00,963 [INFO] ============================================================
+2027-01-01 04:06:00,963 [INFO] V5R-Pro v5.4.0 | IST: 09:36
+2027-01-01 04:06:00,963 [INFO] ============================================================
+2027-01-01 04:06:00,968 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 04:06:00,968 [INFO] Scanning 50 symbols on 15m
+2027-01-01 04:06:06,116 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted
+2027-01-01 04:06:06,117 [ERROR] 
+1 Failed download:
+2027-01-01 04:06:06,117 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted
+2027-01-01 04:06:09,388 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted
+2027-01-01 04:06:09,389 [ERROR] 
+1 Failed download:
+2027-01-01 04:06:09,389 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted
+2027-01-01 04:06:11,282 [INFO] Complete: 0 live, 0 study
