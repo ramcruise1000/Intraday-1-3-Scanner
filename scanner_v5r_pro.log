@@ -635,3 +635,283 @@
 1 Failed download:
 2027-01-01 04:06:09,389 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted
 2027-01-01 04:06:11,282 [INFO] Complete: 0 live, 0 study
+2027-01-01 04:07:03,682 [INFO] ============================================================
+2027-01-01 04:07:03,683 [INFO] V5R-Pro v5.4.0 | IST: 09:37
+2027-01-01 04:07:03,683 [INFO] ============================================================
+2027-01-01 04:07:03,687 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 04:07:03,687 [INFO] Scanning 50 symbols on 15m
+2027-01-01 04:07:07,558 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted
+2027-01-01 04:07:07,559 [ERROR] 
+1 Failed download:
+2027-01-01 04:07:07,559 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted
+2027-01-01 04:07:10,543 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted
+2027-01-01 04:07:10,544 [ERROR] 
+1 Failed download:
+2027-01-01 04:07:10,544 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted
+2027-01-01 04:07:11,868 [INFO] Complete: 0 live, 0 study
+2027-01-01 04:22:11,959 [INFO] ============================================================
+2027-01-01 04:22:11,960 [INFO] V5R-Pro v5.4.0 | IST: 09:52
+2027-01-01 04:22:11,960 [INFO] ============================================================
+2027-01-01 04:22:11,963 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 04:22:11,964 [INFO] Scanning 50 symbols on 15m
+2027-01-01 04:22:14,236 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted
+2027-01-01 04:22:14,238 [ERROR] 
+1 Failed download:
+2027-01-01 04:22:14,238 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted
+2027-01-01 04:22:15,946 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted
+2027-01-01 04:22:15,948 [ERROR] 
+1 Failed download:
+2027-01-01 04:22:15,948 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted
+2027-01-01 04:22:17,008 [INFO] Complete: 0 live, 0 study
+2027-01-01 04:37:17,102 [INFO] ============================================================
+2027-01-01 04:37:17,102 [INFO] V5R-Pro v5.4.0 | IST: 10:07
+2027-01-01 04:37:17,102 [INFO] ============================================================
+2027-01-01 04:37:17,105 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 04:37:17,106 [INFO] Scanning 50 symbols on 15m
+2027-01-01 04:37:19,014 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted
+2027-01-01 04:37:19,015 [ERROR] 
+1 Failed download:
+2027-01-01 04:37:19,015 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted
+2027-01-01 04:37:20,772 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted
+2027-01-01 04:37:20,774 [ERROR] 
+1 Failed download:
+2027-01-01 04:37:20,774 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted
+2027-01-01 04:37:21,781 [INFO] Complete: 0 live, 0 study
+2027-01-01 04:52:21,877 [INFO] ============================================================
+2027-01-01 04:52:21,877 [INFO] V5R-Pro v5.4.0 | IST: 10:22
+2027-01-01 04:52:21,877 [INFO] ============================================================
+2027-01-01 04:52:21,881 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 04:52:21,881 [INFO] Scanning 50 symbols on 15m
+2027-01-01 04:52:23,881 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted
+2027-01-01 04:52:23,882 [ERROR] 
+1 Failed download:
+2027-01-01 04:52:23,883 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted
+2027-01-01 04:52:25,675 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted
+2027-01-01 04:52:25,677 [ERROR] 
+1 Failed download:
+2027-01-01 04:52:25,677 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted
+2027-01-01 04:52:26,668 [INFO] Complete: 0 live, 0 study
+2027-01-01 05:07:26,757 [INFO] ============================================================
+2027-01-01 05:07:26,757 [INFO] V5R-Pro v5.4.0 | IST: 10:37
+2027-01-01 05:07:26,757 [INFO] ============================================================
+2027-01-01 05:07:26,760 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 05:07:26,760 [INFO] Scanning 50 symbols on 30m
+2027-01-01 05:07:28,578 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:07:28,580 [ERROR] 
+1 Failed download:
+2027-01-01 05:07:28,580 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:07:30,294 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:07:30,296 [ERROR] 
+1 Failed download:
+2027-01-01 05:07:30,296 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:07:31,359 [INFO] Complete: 0 live, 0 study
+2027-01-01 05:22:31,459 [INFO] ============================================================
+2027-01-01 05:22:31,459 [INFO] V5R-Pro v5.4.0 | IST: 10:52
+2027-01-01 05:22:31,459 [INFO] ============================================================
+2027-01-01 05:22:31,463 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 05:22:31,463 [INFO] Scanning 50 symbols on 30m
+2027-01-01 05:22:33,286 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:22:33,288 [ERROR] 
+1 Failed download:
+2027-01-01 05:22:33,288 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:22:34,959 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:22:34,960 [ERROR] 
+1 Failed download:
+2027-01-01 05:22:34,961 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:22:35,968 [INFO] Complete: 0 live, 0 study
+2027-01-01 05:37:36,069 [INFO] ============================================================
+2027-01-01 05:37:36,069 [INFO] V5R-Pro v5.4.0 | IST: 11:07
+2027-01-01 05:37:36,069 [INFO] ============================================================
+2027-01-01 05:37:36,072 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 05:37:36,072 [INFO] Scanning 50 symbols on 30m
+2027-01-01 05:37:37,888 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:37:37,890 [ERROR] 
+1 Failed download:
+2027-01-01 05:37:37,890 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:37:39,532 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:37:39,534 [ERROR] 
+1 Failed download:
+2027-01-01 05:37:39,534 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:37:40,575 [INFO] Complete: 0 live, 0 study
+2027-01-01 05:52:40,674 [INFO] ============================================================
+2027-01-01 05:52:40,674 [INFO] V5R-Pro v5.4.0 | IST: 11:22
+2027-01-01 05:52:40,674 [INFO] ============================================================
+2027-01-01 05:52:40,678 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 05:52:40,678 [INFO] Scanning 50 symbols on 30m
+2027-01-01 05:52:42,562 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:52:42,564 [ERROR] 
+1 Failed download:
+2027-01-01 05:52:42,564 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:52:44,536 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:52:44,537 [ERROR] 
+1 Failed download:
+2027-01-01 05:52:44,537 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 05:52:45,538 [INFO] Complete: 0 live, 0 study
+2027-01-01 06:07:45,570 [INFO] ============================================================
+2027-01-01 06:07:45,570 [INFO] V5R-Pro v5.4.0 | IST: 11:37
+2027-01-01 06:07:45,570 [INFO] ============================================================
+2027-01-01 06:07:45,574 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 06:07:45,574 [INFO] Scanning 50 symbols on 30m
+2027-01-01 06:07:47,651 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:07:47,653 [ERROR] 
+1 Failed download:
+2027-01-01 06:07:47,653 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:07:49,434 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:07:49,435 [ERROR] 
+1 Failed download:
+2027-01-01 06:07:49,436 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:07:50,446 [INFO] Complete: 0 live, 0 study
+2027-01-01 06:22:50,527 [INFO] ============================================================
+2027-01-01 06:22:50,527 [INFO] V5R-Pro v5.4.0 | IST: 11:52
+2027-01-01 06:22:50,527 [INFO] ============================================================
+2027-01-01 06:22:50,530 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 06:22:50,530 [INFO] Scanning 50 symbols on 30m
+2027-01-01 06:22:52,429 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:22:52,431 [ERROR] 
+1 Failed download:
+2027-01-01 06:22:52,431 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:22:54,142 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:22:54,144 [ERROR] 
+1 Failed download:
+2027-01-01 06:22:54,144 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:22:55,095 [INFO] Complete: 0 live, 0 study
+2027-01-01 06:37:55,178 [INFO] ============================================================
+2027-01-01 06:37:55,178 [INFO] V5R-Pro v5.4.0 | IST: 12:07
+2027-01-01 06:37:55,178 [INFO] ============================================================
+2027-01-01 06:37:55,182 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 06:37:55,182 [INFO] Scanning 50 symbols on 30m
+2027-01-01 06:37:57,232 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:37:57,234 [ERROR] 
+1 Failed download:
+2027-01-01 06:37:57,234 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:37:58,952 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:37:58,954 [ERROR] 
+1 Failed download:
+2027-01-01 06:37:58,954 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:37:59,942 [INFO] Complete: 0 live, 0 study
+2027-01-01 06:53:00,031 [INFO] ============================================================
+2027-01-01 06:53:00,031 [INFO] V5R-Pro v5.4.0 | IST: 12:23
+2027-01-01 06:53:00,031 [INFO] ============================================================
+2027-01-01 06:53:00,034 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 06:53:00,035 [INFO] Scanning 50 symbols on 30m
+2027-01-01 06:53:01,926 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:53:01,927 [ERROR] 
+1 Failed download:
+2027-01-01 06:53:01,928 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:53:03,664 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:53:03,666 [ERROR] 
+1 Failed download:
+2027-01-01 06:53:03,666 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 06:53:04,664 [INFO] Complete: 0 live, 0 study
+2027-01-01 07:08:04,756 [INFO] ============================================================
+2027-01-01 07:08:04,756 [INFO] V5R-Pro v5.4.0 | IST: 12:38
+2027-01-01 07:08:04,756 [INFO] ============================================================
+2027-01-01 07:08:04,760 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 07:08:04,760 [INFO] Scanning 50 symbols on 30m
+2027-01-01 07:08:06,770 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:08:06,771 [ERROR] 
+1 Failed download:
+2027-01-01 07:08:06,771 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:08:08,504 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:08:08,506 [ERROR] 
+1 Failed download:
+2027-01-01 07:08:08,506 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:08:09,581 [INFO] Complete: 0 live, 0 study
+2027-01-01 07:23:09,609 [INFO] ============================================================
+2027-01-01 07:23:09,609 [INFO] V5R-Pro v5.4.0 | IST: 12:53
+2027-01-01 07:23:09,610 [INFO] ============================================================
+2027-01-01 07:23:09,613 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 07:23:09,613 [INFO] Scanning 50 symbols on 30m
+2027-01-01 07:23:11,469 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:23:11,471 [ERROR] 
+1 Failed download:
+2027-01-01 07:23:11,471 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:23:13,269 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:23:13,271 [ERROR] 
+1 Failed download:
+2027-01-01 07:23:13,271 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:23:14,266 [INFO] Complete: 0 live, 0 study
+2027-01-01 07:38:14,366 [INFO] ============================================================
+2027-01-01 07:38:14,366 [INFO] V5R-Pro v5.4.0 | IST: 13:08
+2027-01-01 07:38:14,366 [INFO] ============================================================
+2027-01-01 07:38:14,370 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 07:38:14,370 [INFO] Scanning 50 symbols on 30m
+2027-01-01 07:38:16,290 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:38:16,291 [ERROR] 
+1 Failed download:
+2027-01-01 07:38:16,292 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:38:18,070 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:38:18,071 [ERROR] 
+1 Failed download:
+2027-01-01 07:38:18,071 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:38:19,060 [INFO] Complete: 0 live, 0 study
+2027-01-01 07:53:19,149 [INFO] ============================================================
+2027-01-01 07:53:19,149 [INFO] V5R-Pro v5.4.0 | IST: 13:23
+2027-01-01 07:53:19,149 [INFO] ============================================================
+2027-01-01 07:53:19,153 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 07:53:19,153 [INFO] Scanning 50 symbols on 30m
+2027-01-01 07:53:21,188 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:53:21,189 [ERROR] 
+1 Failed download:
+2027-01-01 07:53:21,189 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:53:22,991 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:53:22,993 [ERROR] 
+1 Failed download:
+2027-01-01 07:53:22,993 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 07:53:24,032 [INFO] Complete: 0 live, 0 study
+2027-01-01 08:08:24,034 [INFO] ============================================================
+2027-01-01 08:08:24,034 [INFO] V5R-Pro v5.4.0 | IST: 13:38
+2027-01-01 08:08:24,034 [INFO] ============================================================
+2027-01-01 08:08:24,038 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 08:08:24,038 [INFO] Scanning 50 symbols on 30m
+2027-01-01 08:08:25,941 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:08:25,942 [ERROR] 
+1 Failed download:
+2027-01-01 08:08:25,942 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:08:27,756 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:08:27,758 [ERROR] 
+1 Failed download:
+2027-01-01 08:08:27,758 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:08:28,731 [INFO] Complete: 0 live, 0 study
+2027-01-01 08:23:28,817 [INFO] ============================================================
+2027-01-01 08:23:28,817 [INFO] V5R-Pro v5.4.0 | IST: 13:53
+2027-01-01 08:23:28,818 [INFO] ============================================================
+2027-01-01 08:23:28,821 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 08:23:28,821 [INFO] Scanning 50 symbols on 30m
+2027-01-01 08:23:30,713 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:23:30,715 [ERROR] 
+1 Failed download:
+2027-01-01 08:23:30,715 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:23:32,425 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:23:32,427 [ERROR] 
+1 Failed download:
+2027-01-01 08:23:32,427 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:23:33,434 [INFO] Complete: 0 live, 0 study
+2027-01-01 08:38:33,527 [INFO] ============================================================
+2027-01-01 08:38:33,528 [INFO] V5R-Pro v5.4.0 | IST: 14:08
+2027-01-01 08:38:33,528 [INFO] ============================================================
+2027-01-01 08:38:33,531 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 08:38:33,531 [INFO] Scanning 50 symbols on 30m
+2027-01-01 08:38:35,443 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:38:35,445 [ERROR] 
+1 Failed download:
+2027-01-01 08:38:35,445 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:38:37,173 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:38:37,175 [ERROR] 
+1 Failed download:
+2027-01-01 08:38:37,175 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:38:38,296 [INFO] Complete: 0 live, 0 study
+2027-01-01 08:53:38,396 [INFO] ============================================================
+2027-01-01 08:53:38,396 [INFO] V5R-Pro v5.4.0 | IST: 14:23
+2027-01-01 08:53:38,396 [INFO] ============================================================
+2027-01-01 08:53:38,400 [INFO] Using built-in fallback universe (50 symbols)
+2027-01-01 08:53:38,400 [INFO] Scanning 50 symbols on 30m
+2027-01-01 08:53:40,242 [ERROR] $BAJAJAUTO.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:53:40,244 [ERROR] 
+1 Failed download:
+2027-01-01 08:53:40,244 [ERROR] ['BAJAJAUTO.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:53:41,951 [ERROR] $TATAMOTORS.NS: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:53:41,953 [ERROR] 
+1 Failed download:
+2027-01-01 08:53:41,953 [ERROR] ['TATAMOTORS.NS']: No data found, symbol may be delisted (30m resampled from 15m)
+2027-01-01 08:53:42,978 [INFO] Complete: 0 live, 0 study
